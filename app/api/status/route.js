@@ -1,7 +1,11 @@
-import { supabase } from "../../../lib/supabase";
+import { createSupabaseClient } from "../../../lib/supabase";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
+  const supabase = createSupabaseClient();
+
   const { data, error } = await supabase
     .from("sensor_logs")
     .select("*")

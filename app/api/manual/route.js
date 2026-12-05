@@ -1,7 +1,10 @@
-import { supabase } from "../../../lib/supabase";
+import { createSupabaseClient } from "../../../lib/supabase";
 import { NextResponse } from "next/server";
 
+export const dynamic = "force-dynamic";
+
 export async function POST(request) {
+  const supabase = createSupabaseClient();
   const body = await request.formData();
   const device = body.get("device");
   const state = body.get("state");
