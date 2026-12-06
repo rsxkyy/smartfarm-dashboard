@@ -1,5 +1,5 @@
 -- Schema untuk Dashboard Penelitian Kangkung: Smart Garden Indoor (A) vs Konvensional (B)
--- Jalankan SQL ini di Supabase Dashboard -> SQL Editor
+-- Salin SELURUH isi file ini (Ctrl+A lalu Ctrl+C), tempel di SQL Editor Supabase, lalu klik Run.
 
 CREATE TABLE IF NOT EXISTS public.sensor_readings (
   id BIGSERIAL PRIMARY KEY,
@@ -14,6 +14,11 @@ CREATE TABLE IF NOT EXISTS public.sensor_readings (
 CREATE INDEX IF NOT EXISTS idx_sensor_readings_recorded_at
   ON public.sensor_readings (recorded_at DESC);
 
+ALTER TABLE public.sensor_readings ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.sensor_readings;
+CREATE POLICY "Allow all for anon" ON public.sensor_readings
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
 CREATE TABLE IF NOT EXISTS public.plants (
   sample_code TEXT PRIMARY KEY,
   grp TEXT NOT NULL CHECK (grp IN ('A', 'B'))
@@ -24,6 +29,11 @@ INSERT INTO public.plants (sample_code, grp) VALUES
   ('B1', 'B'), ('B2', 'B'), ('B3', 'B'), ('B4', 'B'), ('B5', 'B')
 ON CONFLICT (sample_code) DO NOTHING;
 
+ALTER TABLE public.plants ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.plants;
+CREATE POLICY "Allow all for anon" ON public.plants
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
 CREATE TABLE IF NOT EXISTS public.growth (
   id BIGSERIAL PRIMARY KEY,
   sample_code TEXT NOT NULL REFERENCES public.plants (sample_code) ON DELETE CASCADE,
@@ -33,6 +43,11 @@ CREATE TABLE IF NOT EXISTS public.growth (
   measured_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE (sample_code, hst)
 );
+
+ALTER TABLE public.growth ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.growth;
+CREATE POLICY "Allow all for anon" ON public.growth
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 CREATE TABLE IF NOT EXISTS public.group_growth (
   id BIGSERIAL PRIMARY KEY,
@@ -45,11 +60,21 @@ CREATE TABLE IF NOT EXISTS public.group_growth (
   UNIQUE (grp, hst)
 );
 
+ALTER TABLE public.group_growth ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.group_growth;
+CREATE POLICY "Allow all for anon" ON public.group_growth
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
+
 CREATE TABLE IF NOT EXISTS public.harvest (
   sample_code TEXT PRIMARY KEY REFERENCES public.plants (sample_code) ON DELETE CASCADE,
   fresh_weight_g DOUBLE PRECISION NOT NULL CHECK (fresh_weight_g >= 0),
   harvested_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.harvest ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.harvest;
+CREATE POLICY "Allow all for anon" ON public.harvest
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 CREATE TABLE IF NOT EXISTS public.observations (
   id BIGSERIAL PRIMARY KEY,
@@ -62,6 +87,11 @@ CREATE TABLE IF NOT EXISTS public.observations (
   event_notes TEXT,
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE public.observations ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow all for anon" ON public.observations;
+CREATE POLICY "Allow all for anon" ON public.observations
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
 
 CREATE TABLE IF NOT EXISTS public.analysis_results (
   parameter TEXT PRIMARY KEY,
@@ -82,31 +112,7 @@ CREATE TABLE IF NOT EXISTS public.analysis_results (
   analyzed_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
--- Aktifkan RLS + policy akses anonim agar bekerja dengan NEXT_PUBLIC_SUPABASE_ANON_KEY
-ALTER TABLE public.sensor_readings ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.plants ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.growth ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.group_growth ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.harvest ENABLE ROW LEVEL SECURITY;
-ALTER TABLE public.observations ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.analysis_results ENABLE ROW LEVEL SECURITY;
-
-DO $$
-DECLARE
-  tbl TEXT;
-BEGIN
-  FOREACH tbl IN ARRAY ARRAY[
-    'sensor_readings',
-    'plants',
-    'growth',
-    'group_growth',
-    'harvest',
-    'observations',
-    'analysis_results'
-  ]
-  LOOP
-    EXECUTE format('DROP POLICY IF EXISTS "Allow all for anon" ON public.%I', tbl);
-    EXECUTE format('CREATE POLICY "Allow all for anon" ON public.%I FOR ALL TO anon, authenticated USING (true) WITH CHECK (true)', tbl);
-  END LOOP;
-END $$;
-
+DROP POLICY IF EXISTS "Allow all for anon" ON public.analysis_results;
+CREATE POLICY "Allow all for anon" ON public.analysis_results
+  FOR ALL TO anon, authenticated USING (true) WITH CHECK (true);
