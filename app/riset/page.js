@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import Script from "next/script";
 import QqPlotCanvas from "./components/QqPlotCanvas";
 
@@ -486,6 +487,9 @@ export default function RisetPage() {
       <main className="riset-main">
         <header className="riset-header">
           <h1>🌱 Smart Garden Indoor vs Konvensional — Kangkung</h1>
+          <Link href="/" className="riset-btn-secondary">
+            ← Dashboard Utama
+          </Link>
         </header>
 
         <nav className="riset-nav" aria-label="Navigasi Dashboard Penelitian">

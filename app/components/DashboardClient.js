@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import {
   Activity,
   AlertCircle,
+  ArrowRight,
+  ArrowUpRight,
+  BarChart3,
   CheckCircle2,
   Cpu,
   Droplet,
@@ -13,6 +17,7 @@ import {
   Gauge,
   Leaf,
   Lightbulb,
+  Microscope,
   RefreshCw,
   ShieldCheck,
   Sparkles,
@@ -364,6 +369,16 @@ export default function DashboardClient() {
               <span>{connectionBadge.label}</span>
             </div>
 
+            <Link
+              href="/riset"
+              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-emerald-400/35 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 shadow-[0_0_20px_-4px_rgba(52,211,153,0.4)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:from-emerald-500/30 hover:to-teal-500/30 hover:text-white hover:shadow-[0_4px_24px_-2px_rgba(52,211,153,0.55)] active:scale-95"
+            >
+              <Microscope className="h-3.5 w-3.5 text-emerald-300 transition-transform duration-300 group-hover:scale-110" />
+              <span className="hidden sm:inline">Sesi Riset</span>
+              <span className="sm:hidden">Riset</span>
+              <ArrowUpRight className="h-3.5 w-3.5 text-emerald-300/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+            </Link>
+
             <button
               type="button"
               onClick={handleManualRefresh}
@@ -397,6 +412,25 @@ export default function DashboardClient() {
                 Monitoring lingkungan mikro dan kendali aktuator otomatis secara
                 real-time melalui sinkronisasi Wi-Fi ESP32 & Supabase.
               </p>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3">
+                <Link
+                  href="/riset"
+                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-5 py-3 text-sm font-bold text-emerald-950 shadow-[0_10px_30px_-6px_rgba(52,211,153,0.5)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-4px_rgba(52,211,153,0.65)] active:translate-y-0 active:scale-[0.98]"
+                >
+                  <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-950/15 text-emerald-950 transition-transform duration-300 group-hover:scale-110">
+                    <BarChart3 className="h-4 w-4" strokeWidth={2.4} />
+                  </span>
+                  <span className="relative flex flex-col text-left leading-tight">
+                    <span>Masuk Sesi Riset Kangkung</span>
+                    <span className="text-[11px] font-medium text-emerald-950/75">
+                      Smart Garden vs Konvensional · Uji Statistik
+                    </span>
+                  </span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.5} />
+                </Link>
+              </div>
             </div>
 
             {/* Summary KPI Pills */}
