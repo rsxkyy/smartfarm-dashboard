@@ -22,7 +22,7 @@ export default function ActuatorCard({
   return (
     <article
       style={{ animationDelay: `${delay}ms` }}
-      className={`glass-card animate-enter relative overflow-hidden rounded-2xl p-5 sm:p-6 transition-all duration-300 ${active
+      className={`glass-card animate-enter relative overflow-hidden rounded-xl sm:rounded-2xl p-4 sm:p-5 transition-all duration-300 ${active
           ? "border-emerald-400/35 shadow-[0_12px_36px_-10px_rgba(16,185,129,0.28)]"
           : ""
         }`}

@@ -30,6 +30,14 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 /* Ambient greenhouse backdrop */
 .greenhouse-backdrop {
   background-color: #060d09;

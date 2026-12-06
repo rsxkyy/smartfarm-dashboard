@@ -109,6 +109,7 @@ export default function DashboardClient() {
   const [historyLoading, setHistoryLoading] = useState(true);
   const [pendingDevices, setPendingDevices] = useState({});
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [sectionFilter, setSectionFilter] = useState("all");
   const [toast, setToast] = useState({ visible: false, message: "", tone: "success" });
 
   const toastTimerRef = useRef(null);
@@ -334,28 +335,33 @@ export default function DashboardClient() {
     },
   }[connectionState];
 
+  const showSensor = sectionFilter === "all" || sectionFilter === "sensor";
+  const showFuzzy = sectionFilter === "all" || sectionFilter === "fuzzy";
+  const showActuator = sectionFilter === "all" || sectionFilter === "actuator";
+  const showChart = sectionFilter === "all" || sectionFilter === "chart";
+
   return (
     <div className="greenhouse-backdrop min-h-screen">
-      {/* Sticky Top Navbar */}
-      <header className="sticky top-0 z-40 border-b border-emerald-500/12 bg-[#060d09]/75 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 text-emerald-950 shadow-[0_0_24px_rgba(52,211,153,0.3)]">
-              <Sprout className="h-6 w-6" strokeWidth={2.3} />
+      {/* Top Navbar (scrolls naturally, non-sticky) */}
+      <header className="relative border-b border-emerald-500/12 bg-[#060d09]/70 backdrop-blur-md">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl bg-gradient-to-br from-emerald-400 to-green-600 text-emerald-950 shadow-[0_0_20px_rgba(52,211,153,0.28)]">
+              <Sprout className="h-5 w-5 sm:h-6 sm:w-6" strokeWidth={2.3} />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400/90">
+                <span className="text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-400/90">
                   IoT Greenhouse
                 </span>
               </div>
-              <h1 className="text-lg font-bold tracking-tight text-white sm:text-xl">
+              <h1 className="text-base font-bold tracking-tight text-white sm:text-xl">
                 Smart Farming
               </h1>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
             {d.updatedAt && (
               <span className="hidden text-xs text-emerald-100/45 md:inline tabular-nums">
                 Update {formatTime(d.updatedAt)}
@@ -363,7 +369,7 @@ export default function DashboardClient() {
             )}
 
             <div
-              className={`inline-flex items-center gap-2 rounded-full border bg-black/35 px-3.5 py-1.5 text-xs font-medium backdrop-blur-md transition-colors duration-300 ${connectionBadge.border}`}
+              className={`inline-flex items-center gap-1.5 sm:gap-2 rounded-full border bg-black/35 px-2.5 sm:px-3.5 py-1 sm:py-1.5 text-[11px] sm:text-xs font-medium backdrop-blur-md transition-colors duration-300 ${connectionBadge.border}`}
             >
               <span className={`h-2 w-2 rounded-full ${connectionBadge.dot}`} />
               <span>{connectionBadge.label}</span>
@@ -371,112 +377,144 @@ export default function DashboardClient() {
 
             <Link
               href="/riset"
-              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-emerald-400/35 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-emerald-500/20 px-3.5 py-1.5 text-xs font-semibold text-emerald-200 shadow-[0_0_20px_-4px_rgba(52,211,153,0.4)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:from-emerald-500/30 hover:to-teal-500/30 hover:text-white hover:shadow-[0_4px_24px_-2px_rgba(52,211,153,0.55)] active:scale-95"
+              className="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full border border-emerald-400/35 bg-gradient-to-r from-emerald-500/20 via-teal-500/15 to-emerald-500/20 px-3 py-1 sm:px-3.5 sm:py-1.5 text-[11px] sm:text-xs font-semibold text-emerald-200 shadow-[0_0_20px_-4px_rgba(52,211,153,0.4)] backdrop-blur-md transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-300/60 hover:from-emerald-500/30 hover:to-teal-500/30 hover:text-white hover:shadow-[0_4px_24px_-2px_rgba(52,211,153,0.55)] active:scale-95"
             >
               <Microscope className="h-3.5 w-3.5 text-emerald-300 transition-transform duration-300 group-hover:scale-110" />
               <span className="hidden sm:inline">Sesi Riset</span>
               <span className="sm:hidden">Riset</span>
-              <ArrowUpRight className="h-3.5 w-3.5 text-emerald-300/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              <ArrowUpRight className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-300/80 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </Link>
 
             <button
               type="button"
               onClick={handleManualRefresh}
               aria-label="Muat ulang data sensor"
-              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-emerald-100/70 transition-all duration-200 hover:border-emerald-400/35 hover:bg-emerald-500/15 hover:text-emerald-200 active:scale-95"
+              className="inline-flex h-8 w-8 sm:h-9 sm:w-9 cursor-pointer items-center justify-center rounded-full border border-white/10 bg-white/5 text-emerald-100/70 transition-all duration-200 hover:border-emerald-400/35 hover:bg-emerald-500/15 hover:text-emerald-200 active:scale-95"
             >
               <RefreshCw
-                className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`}
+                className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isRefreshing ? "animate-spin" : ""}`}
               />
             </button>
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8 pb-20">
+      <main className="mx-auto max-w-6xl px-3.5 py-4 sm:px-6 sm:py-7 pb-16">
         {/* Hero Overview Banner */}
-        <section className="glass-card animate-enter relative overflow-hidden rounded-3xl p-6 sm:p-8">
+        <section className="glass-card animate-enter relative overflow-hidden rounded-2xl sm:rounded-3xl p-4 sm:p-7">
           <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-emerald-500/15 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-20 left-1/3 h-48 w-48 rounded-full bg-green-400/10 blur-3xl" />
 
-          <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+          <div className="relative z-10 flex flex-col gap-4 sm:gap-5 lg:flex-row lg:items-center lg:justify-between">
             <div className="max-w-xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
-                <Cpu className="h-3.5 w-3.5" />
+              <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/25 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] sm:text-[11px] font-semibold uppercase tracking-widest text-emerald-300">
+                <Cpu className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                 ESP32 Control Center · Fuzzy Sugeno
               </div>
-              <h2 className="mt-3 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+              <h2 className="mt-2.5 text-xl font-bold tracking-tight text-white sm:text-3xl">
                 Greenhouse Dashboard
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-emerald-100/65">
+              <p className="mt-1.5 text-xs sm:text-sm leading-relaxed text-emerald-100/65">
                 Monitoring lingkungan mikro dan kendali aktuator otomatis secara
                 real-time melalui sinkronisasi Wi-Fi ESP32 & Supabase.
               </p>
 
-              <div className="mt-5 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <Link
                   href="/riset"
-                  className="group relative inline-flex items-center gap-3 overflow-hidden rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-5 py-3 text-sm font-bold text-emerald-950 shadow-[0_10px_30px_-6px_rgba(52,211,153,0.5)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-4px_rgba(52,211,153,0.65)] active:translate-y-0 active:scale-[0.98]"
+                  className="group relative inline-flex w-full sm:w-auto items-center justify-between sm:justify-start gap-3 overflow-hidden rounded-xl sm:rounded-2xl bg-gradient-to-r from-emerald-400 via-emerald-500 to-teal-500 px-4 py-2.5 sm:px-5 sm:py-3 text-xs sm:text-sm font-bold text-emerald-950 shadow-[0_10px_30px_-6px_rgba(52,211,153,0.5)] transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-4px_rgba(52,211,153,0.65)] active:translate-y-0 active:scale-[0.98]"
                 >
                   <span className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-                  <span className="flex h-7 w-7 items-center justify-center rounded-xl bg-emerald-950/15 text-emerald-950 transition-transform duration-300 group-hover:scale-110">
-                    <BarChart3 className="h-4 w-4" strokeWidth={2.4} />
-                  </span>
-                  <span className="relative flex flex-col text-left leading-tight">
-                    <span>Masuk Sesi Riset Kangkung</span>
-                    <span className="text-[11px] font-medium text-emerald-950/75">
-                      Smart Garden vs Konvensional · Uji Statistik
+                  <span className="flex items-center gap-2.5">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:rounded-xl bg-emerald-950/15 text-emerald-950 transition-transform duration-300 group-hover:scale-110">
+                      <BarChart3 className="h-4 w-4" strokeWidth={2.4} />
+                    </span>
+                    <span className="relative flex flex-col text-left leading-tight">
+                      <span>Masuk Sesi Riset Kangkung</span>
+                      <span className="text-[10px] sm:text-[11px] font-medium text-emerald-950/75">
+                        Smart Garden vs Konvensional · Uji Statistik
+                      </span>
                     </span>
                   </span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.5} />
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-300 group-hover:translate-x-1" strokeWidth={2.5} />
                 </Link>
               </div>
             </div>
 
             {/* Summary KPI Pills */}
-            <div className="grid grid-cols-3 gap-3 sm:gap-4 shrink-0">
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-100/55">
-                  <Activity className="h-3.5 w-3.5 text-emerald-400" />
+            <div className="grid grid-cols-3 gap-2 sm:gap-3.5 shrink-0">
+              <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-black/30 px-3 py-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md">
+                <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-100/55">
+                  <Activity className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-emerald-400" />
                   <span>Aktuator</span>
                 </div>
-                <div className="mt-1.5 tabular-nums text-xl font-bold text-white">
+                <div className="mt-1 tabular-nums text-lg sm:text-xl font-bold text-white">
                   {activeActuators}
-                  <span className="text-sm font-normal text-emerald-100/45">
+                  <span className="text-xs sm:text-sm font-normal text-emerald-100/45">
                     /4 Aktif
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-100/55">
-                  <Sparkles className="h-3.5 w-3.5 text-sky-400" />
+              <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-black/30 px-3 py-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md">
+                <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-100/55">
+                  <Sparkles className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-sky-400" />
                   <span>Mode Auto</span>
                 </div>
-                <div className="mt-1.5 tabular-nums text-xl font-bold text-white">
+                <div className="mt-1 tabular-nums text-lg sm:text-xl font-bold text-white">
                   {autoActuators}
-                  <span className="text-sm font-normal text-emerald-100/45">
+                  <span className="text-xs sm:text-sm font-normal text-emerald-100/45">
                     /4 Auto
                   </span>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-white/10 bg-black/30 px-4 py-3.5 backdrop-blur-md">
-                <div className="flex items-center gap-1.5 text-[11px] text-emerald-100/55">
-                  <Timer className="h-3.5 w-3.5 text-amber-400" />
+              <div className="rounded-xl sm:rounded-2xl border border-white/10 bg-black/30 px-3 py-2.5 sm:px-4 sm:py-3.5 backdrop-blur-md">
+                <div className="flex items-center gap-1 text-[10px] sm:text-[11px] text-emerald-100/55">
+                  <Timer className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-amber-400" />
                   <span>Interval</span>
                 </div>
-                <div className="mt-1.5 text-xl font-bold text-emerald-300">
-                  2<span className="text-sm font-normal text-emerald-100/45"> dtk</span>
+                <div className="mt-1 text-lg sm:text-xl font-bold text-emerald-300">
+                  2<span className="text-xs sm:text-sm font-normal text-emerald-100/45"> dtk</span>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
+        {/* Flexible Quick Filter Bar (great for mobile ergonomics) */}
+        <nav
+          aria-label="Filter tampilan bagian dashboard"
+          className="mt-4 flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar"
+        >
+          {[
+            { id: "all", label: "Semua" },
+            { id: "sensor", label: "Sensor (6)" },
+            { id: "fuzzy", label: "Fuzzy (4)" },
+            { id: "actuator", label: "Aktuator (4)" },
+            { id: "chart", label: "Grafik" },
+          ].map((tab) => {
+            const active = sectionFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setSectionFilter(tab.id)}
+                className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-all duration-200 ${
+                  active
+                    ? "border-emerald-400/45 bg-emerald-500/20 text-emerald-200 shadow-sm"
+                    : "border-white/10 bg-black/25 text-emerald-100/55 hover:border-emerald-400/25 hover:text-emerald-100"
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+
         {/* Connection warning banner if waiting or disconnected */}
         {connectionState === "waiting" && (
-          <div className="mt-5 flex items-center gap-3 rounded-2xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5 text-xs text-amber-200 animate-enter">
+          <div className="mt-4 flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2.5 text-xs text-amber-200 animate-enter">
             <AlertCircle className="h-4 w-4 shrink-0 text-amber-400" />
             <span>
               Menunggu data pertama dari ESP32. Pastikan perangkat terhubung ke
@@ -486,19 +524,21 @@ export default function DashboardClient() {
         )}
 
         {/* Section 1: Monitoring Sensor */}
-        <div className="mt-9 mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Leaf className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100/65">
-              Monitoring Sensor Lingkungan
-            </h2>
-          </div>
-          <span className="text-[11px] text-emerald-100/40">
-            6 parameter utama
-          </span>
-        </div>
+        {showSensor && (
+          <>
+            <div className="mt-6 sm:mt-8 mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Leaf className="h-4 w-4 text-emerald-400" />
+                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-emerald-100/70">
+                  Monitoring Sensor Lingkungan
+                </h2>
+              </div>
+              <span className="text-[11px] text-emerald-100/40">
+                6 parameter
+              </span>
+            </div>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 md:grid-cols-3">
           <SensorCard
             delay={40}
             title="Suhu Udara"
@@ -626,22 +666,26 @@ export default function DashboardClient() {
                 : "Hasil di luar rentang kalibrasi perlu validasi tanah"
             }
           />
-        </section>
+          </section>
+          </>
+        )}
 
         {/* Section 2: Output Fuzzy Sugeno */}
-        <div className="mt-10 mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Gauge className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100/65">
-              Output Rekomendasi Fuzzy Sugeno
-            </h2>
-          </div>
-          <span className="text-[11px] text-emerald-100/40">
-            Kalkulasi real-time ESP32
-          </span>
-        </div>
+        {showFuzzy && (
+          <>
+            <div className="mt-6 sm:mt-8 mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Gauge className="h-4 w-4 text-emerald-400" />
+                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-emerald-100/70">
+                  Output Rekomendasi Fuzzy Sugeno
+                </h2>
+              </div>
+              <span className="text-[11px] text-emerald-100/40">
+                Real-time ESP32
+              </span>
+            </div>
 
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <section className="grid grid-cols-2 gap-2.5 sm:gap-3.5 lg:grid-cols-4">
           <SensorCard
             delay={60}
             title="Output Fuzzy Pompa"
@@ -713,21 +757,25 @@ export default function DashboardClient() {
             }
           />
         </section>
+          </>
+        )}
 
         {/* Section 3: Kontrol Aktuator */}
-        <div className="mt-10 mb-4 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-emerald-100/65">
-              Kontrol Aktuator
-            </h2>
-          </div>
-          <span className="text-[11px] text-emerald-100/40">
-            Mode Auto & Override Manual
-          </span>
-        </div>
+        {showActuator && (
+          <>
+            <div className="mt-6 sm:mt-8 mb-3 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4 text-emerald-400" />
+                <h2 className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.18em] text-emerald-100/70">
+                  Kontrol Aktuator
+                </h2>
+              </div>
+              <span className="text-[11px] text-emerald-100/40">
+                Auto & Manual
+              </span>
+            </div>
 
-        <section className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <section className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2">
           {ACTUATOR_META.map((item, idx) => (
             <ActuatorCard
               key={item.device}
@@ -758,11 +806,15 @@ export default function DashboardClient() {
             />
           ))}
         </section>
+          </>
+        )}
 
         {/* Section 4: Live Trend Chart */}
-        <div className="mt-10">
-          <SensorChart data={history} loading={historyLoading} />
-        </div>
+        {showChart && (
+          <div className="mt-6 sm:mt-8">
+            <SensorChart data={history} loading={historyLoading} />
+          </div>
+        )}
 
         {/* Footer */}
         <footer className="mt-12 border-t border-white/6 pt-6 text-center text-xs text-emerald-100/40">
